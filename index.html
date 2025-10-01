@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ghaith_abuhussain</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      font-family: system-ui, Segoe UI, Roboto, Arial, sans-serif;
+      padding: 20px;
+    }
+    input {
+      font-size: 18px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+      min-width: 260px;
+    }
+    h1 {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <input id="word" placeholder="Введите русское слово" aria-label="Russian word input" />
+  <h1 id="translation"></h1>
+
+  <script>
+    const apiKey = "dict.1.1.20251001T005452Z.933140ed9c70c432.20f5b912704c47b6f84519694ffcf1fa610bb32c";
+    const input = document.getElementById('word');
+    const out = document.getElementById('translation');
+
+    async function translate(text) {
+      if (!text) {
+        out.textContent = '';
+        return;
+      }
+      try {
+        const url = `https://dictionary.yandex.net/api/v1/dicservice.json/lookup?key=${apiKey}&lang=ru-en&text=${encodeURIComponent(text)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.def && data.def.length > 0 && data.def[0].tr && data.def[0].tr.length > 0) {
+          out.textContent = data.def[0].tr[0].text;
+        } else {
+          out.textContent = "Translation not found";
+        }
+      } catch (err) {
+        console.error("API error:", err);
+        out.textContent = "Error contacting API";
+      }
+    }
+
+    input.addEventListener('input', () => {
+      const text = input.value.trim().toLowerCase();
+      translate(text);
+    });
+  </script>
+</body>
+</html>
